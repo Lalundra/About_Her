@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>niaa — Untuk Kamu yang Paling Spesial</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            script: ['"Dancing Script"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            roseuxe: {
+              50: '#fff7fa',
+              100: '#ffeaf2',
+              200: '#ffd2e4',
+              300: '#ffaad0',
+              400: '#f573ad',
+              500: '#de478a',
+              600: '#b82d6c',
+              900: '#3f1529',
+              800: '#672845',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      background:
+        radial-gradient(900px circle at 12% 10%, rgba(255, 198, 224, 0.65), transparent 55%),
+        radial-gradient(780px circle at 88% 18%, rgba(245, 115, 173, 0.22), transparent 52%),
+        radial-gradient(850px circle at 50% 92%, rgba(255, 223, 236, 0.75), transparent 60%),
+        linear-gradient(180deg, #fff9fb 0%, #ffeef5 52%, #ffe3ef 100%);
+      color: #3f1529;
+      overflow-x: hidden;
+    }
+
+    .mesh-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+    .orb-a {
+      width: 340px;
+      height: 340px;
+      top: -80px;
+      left: -90px;
+      background: rgba(245, 115, 173, 0.24);
+      animation: driftA 16s var(--ease-lux) infinite alternate;
+    }
+    .orb-b {
+      width: 380px;
+      height: 380px;
+      bottom: -120px;
+      right: -110px;
+      background: rgba(222, 71, 138, 0.16);
+      animation: driftB 20s var(--ease-lux) infinite alternate;
+    }
+    @keyframes driftA {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(65px, 45px) scale(1.12); }
+    }
+    @keyframes driftB {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-60px, -50px) scale(1.08); }
+    }
+
+    .glass-lux {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 18px 45px -18px rgba(184, 45, 108, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .polaroid-lux {
+      background: linear-gradient(180deg, #ffffff 0%, #fff9fc 100%);
+      padding: 12px 12px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 210, 228, 0.85);
+      box-shadow: 0 16px 34px -16px rgba(184, 45, 108, 0.22);
+      transition: transform 0.55s var(--ease-lux), box-shadow 0.55s var(--ease-lux);
+      will-change: transform;
+    }
+    .polaroid-lux:hover {
+      transform: translateY(-8px) rotate(0deg) scale(1.015);
+      box-shadow: 0 28px 50px -18px rgba(184, 45, 108, 0.3);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.9s var(--ease-lux), transform 0.9s var(--ease-lux);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero-ring {
+      background: conic-gradient(from 120deg, #de478a, #ffd2e4, #f573ad, #ffeaf2, #de478a);
+      animation: slowSpin 18s linear infinite;
+    }
+    @keyframes slowSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .letter-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.75s var(--ease-lux), opacity 0.6s var(--ease-lux);
+    }
+    .envelope-open .letter-panel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .letter-inner {
+      overflow: hidden;
+    }
+
+    #scrollBar {
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.12s linear;
+    }
+
+    #petalCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen relative overflow-x-hidden selection:bg-roseuxe-200 selection:text-roseuxe-900">
+  <!-- Scroll Progress Bar -->
+  <div id="scrollBar" class="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-roseuxe-400 via-roseuxe-500 to-roseuxe-600 z-50"></div>
+
+  <!-- Ambient Mesh Orbs -->
+  <div class="mesh-orb orb-a"></div>
+  <div class="mesh-orb orb-b"></div>
+
+  <!-- Canvas Kelopak & Bokeh -->
+  <canvas id="petalCanvas"></canvas>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="glass-lux px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-roseuxe-900 border border-roseuxe-200">
+      <span id="toastText"></span>
+    </div>
+  </div>
+
+  <!-- Kontainer Utama -->
+  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pb-24">
+    <!-- Top Header -->
+    <header class="sticky top-3 z-30 pt-2">
+      <nav class="glass-lux rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+        <a href="#top" class="font-script text-3xl text-roseuxe-600 leading-none tracking-wide">niaa</a>
+
+        <div class="hidden md:flex items-center gap-6 text-xs font-medium tracking-wide text-roseuxe-800">
+          <a href="#tentang" class="hover:text-roseuxe-600 transition">Tentang</a>
+          <a href="#galeri" class="hover:text-roseuxe-600 transition">Galeri</a>
+          <a href="#surat" class="hover:text-roseuxe-600 transition">Surat</a>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="musicToggle" class="bg-white/80 hover:bg-white border border-roseuxe-200 px-3.5 py-2 rounded-full text-xs font-medium text-roseuxe-900 flex items-center gap-2 transition active:scale-95">
+            <span id="musicIcon" class="text-roseuxe-500">♪</span>
+            <span id="musicLabel" class="max-w-[115px] sm:max-w-[165px] truncate">Putar Musik</span>
+          </button>
+          <button id="openAdminBtn" class="bg-roseuxe-500 hover:bg-roseuxe-600 text-white px-3.5 py-2 rounded-full text-xs font-semibold shadow-sm shadow-roseuxe-500/25 transition active:scale-95">
+            Edit
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section id="top" class="min-h-[82vh] flex flex-col items-center justify-center text-center py-12 reveal">
+      <div class="relative mb-7">
+        <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full p-[3px] relative overflow-hidden shadow-xl shadow-roseuxe-500/20">
+          <div class="hero-ring absolute inset-0"></div>
+          <img
+            id="heroPhoto"
+            src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=600&q=80"
+            alt="Foto Niaa"
+            class="relative z-10 w-full h-full rounded-full object-cover object-top bg-roseuxe-100 border-2 border-white"
+          />
+        </div>
+        <span class="z-20 absolute -bottom-2 right-1 bg-white text-roseuxe-600 text-[11px] font-semibold px-3 py-1 rounded-full shadow-md border border-roseuxe-100">
+          ♥ selalu favorit
+        </span>
+      </div>
+
+      <p class="uppercase tracking-[0.32em] text-[11px] font-semibold text-roseuxe-500 mb-2">
+        Edisi Spesial Untuk
+      </p>
+      <h1 class="font-script text-6xl sm:text-7xl md:text-8xl text-roseuxe-600 leading-none mb-4">
+        niaa
+      </h1>
+      <p class="font-serif italic text-xl sm:text-2xl text-roseuxe-800 max-w-xl leading-relaxed mb-8">
+        Di antara ribuan hari yang biasa, kamu selalu jadi alasan paling tenang dan paling indah untuk dirayakan.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="#galeri" class="bg-gradient-to-r from-roseuxe-500 to-roseuxe-400 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-lg shadow-roseuxe-500/25 hover:brightness-105 transition active:scale-95">
+          Jelajahi Galeri
+        </a>
+        <a href="#surat" class="glass-lux px-6 py-3 rounded-full text-sm font-semibold text-roseuxe-900 hover:bg-white/90 transition active:scale-95">
+          Buka Surat Cinta
+        </a>
+      </div>
+    </section>
+
+    <!-- Tentang Niaa -->
+    <section id="tentang" class="py-12 reveal">
+      <div class="glass-lux rounded-[28px] p-6 sm:p-10">
+        <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-roseuxe-500 mb-2 text-center">
+          Tentang Dia
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-center text-roseuxe-900 mb-8">
+          Detail Kecil yang Membuatmu Tak Tergantikan
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1 hover:shadow-md">
+            <div class="w-10 h-10 rounded-xl bg-roseuxe-100 text-roseuxe-600 flex items-center justify-center text-lg mb-3">✿</div>
+            <h3 class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Senyummu</h3>
+            <p class="text-sm text-roseuxe-800/85 leading-relaxed">
+              Selalu punya cara halus untuk menenangkan hari yang paling ramai sekalipun.
+            </p>
+          </div>
+          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1 hover:shadow-md">
+            <div class="w-10 h-10 rounded-xl bg-roseuxe-100 text-roseuxe-600 flex items-center justify-center text-lg mb-3">✦</div>
+            <h3 class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Caramu Bercerita</h3>
+            <p class="text-sm text-roseuxe-800/85 leading-relaxed">
+              Hangat, jujur, dan selalu bikin obrolan sederhana terasa seperti rumah.
+            </p>
+          </div>
+          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1 hover:shadow-md">
+            <div class="w-10 h-10 rounded-xl bg-roseuxe-100 text-roseuxe-600 flex items-center justify-center text-lg mb-3">♡</div>
+            <h3 class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Kehadiranmu</h3>
+            <p class="text-sm text-roseuxe-800/85 leading-relaxed">
+              Pengingat paling nyata bahwa hal terbaik sering datang tanpa perlu banyak drama.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galeri Polaroid -->
+    <section id="galeri" class="py-14 reveal">
+      <div class="text-center mb-10">
+        <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-roseuxe-500 mb-2">
+          Arsip Kenangan
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-roseuxe-900">
+          Galeri Polaroid Niaa
+        </h2>
+      </div>
+
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        <!-- Diisi otomatis dari Supabase -->
+      </div>
+      <p id="galleryEmpty" class="hidden text-center text-sm text-roseuxe-800/75 mt-6">
+        Belum ada foto di galeri. Klik <strong>Edit</strong> di pojok kanan atas untuk mengunggah momen pertama kalian.
+      </p>
+    </section>
+
+    <!-- Surat Cinta Interaktif -->
+    <section id="surat" class="py-14 reveal">
+      <div class="max-w-2xl mx-auto">
+        <div id="envelopeBox" class="glass-lux rounded-[28px] p-6 sm:p-10 text-center">
+          <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-roseuxe-500 mb-2">
+            Catatan Khusus
+          </p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-roseuxe-900 mb-5">
+            Surat Kecil Untuk Niaa
+          </h2>
+
+          <button id="toggleLetterBtn" class="bg-gradient-to-r from-roseuxe-500 to-roseuxe-400 text-white px-7 py-3 rounded-full text-sm font-semibold shadow-lg shadow-roseuxe-500/25 hover:brightness-105 transition active:scale-95">
+            Buka Surat 💌
+          </button>
+
+          <div class="letter-panel">
+            <div class="letter-inner">
+              <div class="mt-7 text-left bg-white/85 rounded-2xl p-5 sm:p-7 border border-roseuxe-100">
+                <div id="letterPhotoWrap" class="hidden mb-5">
+                  <img
+                    id="letterPhoto"
+                    src=""
+                    alt="Foto di dalam surat"
+                    class="w-full max-h-64 object-cover object-top rounded-xl shadow-sm"
+                  />
+                </div>
+                <p class="font-script text-3xl text-roseuxe-600 mb-3">Hai, Niaa...</p>
+                <p class="text-sm sm:text-base text-roseuxe-800 leading-relaxed mb-3">
+                  Terima kasih sudah hadir dan jadi bagian paling hangat di hari-hariku. Aku mungkin nggak selalu sempurna dalam merangkai kata, tapi perasaanku ke kamu selalu jelas.
+                </p>
+                <p class="text-sm sm:text-base text-roseuxe-800 leading-relaxed mb-4">
+                  Semoga halaman kecil ini bisa jadi tempat pulang setiap kali kamu butuh diingatkan bahwa ada seseorang yang selalu mendoakan dan menyayangimu.
+                </p>
+                <p class="font-serif italic text-lg text-roseuxe-600 text-right">— selalu untukmu ♥</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-roseuxe-800/70 pt-8">
+      Dirangkai dengan penuh sayang untuk <span class="font-script text-xl text-roseuxe-600">niaa</span>
+    </footer>
+  </div>
+
+  <!-- Lightbox Foto -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-roseuxe-900/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative max-w-xl w-full glass-lux rounded-3xl p-4 sm:p-5">
+      <button id="closeLightbox" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-roseuxe-900 font-semibold shadow flex items-center justify-center hover:bg-roseuxe-50">✕</button>
+      <img id="lightboxImg" src="" alt="" class="w-full max-h-[72vh] object-contain rounded-2xl bg-roseuxe-50" />
+      <div class="pt-3 px-1 flex items-baseline justify-between gap-4">
+        <p id="lightboxCaption" class="font-serif text-xl font-semibold text-roseuxe-900"></p>
+        <span id="lightboxDate" class="text-xs text-roseuxe-500 shrink-0"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Element -->
+  <audio id="bgMusic" loop preload="metadata"></audio>
+
+  <!-- Modal Panel Edit / Admin -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-roseuxe-900/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto shadow-2xl border border-roseuxe-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-2xl font-semibold text-roseuxe-900">Panel Edit Niaa</h3>
+        <button id="closeAdminBtn" class="text-roseuxe-800/60 hover:text-roseuxe-600 text-xl px-2">✕</button>
+      </div>
+
+      <!-- Login -->
+      <div id="authSection" class="space-y-3">
+        <p class="text-xs text-roseuxe-800/75">Login pakai akun admin Supabase kamu agar perubahan foto dan musik tersinkron ke semua perangkat.</p>
+        <input id="adminEmail" type="email" placeholder="Email admin" class="w-full px-4 py-2.5 rounded-xl border border-roseuxe-200 focus:outline-none focus:ring-2 focus:ring-roseuxe-300 text-sm" />
+        <input id="adminPassword" type="password" placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border border-roseuxe-200 focus:outline-none focus:ring-2 focus:ring-roseuxe-300 text-sm" />
+        <button id="loginBtn" class="w-full bg-roseuxe-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-roseuxe-600 transition">
+          Masuk Mode Edit
+        </button>
+      </div>
+
+      <!-- Editor -->
+      <div id="editorSection" class="hidden space-y-6">
+        <div class="flex items-center justify-between text-xs bg-roseuxe-50 px-3 py-2 rounded-xl border border-roseuxe-100">
+          <span class="text-roseuxe-900 truncate">Login: <strong id="loggedEmail"></strong></span>
+          <button id="logoutBtn" class="text-roseuxe-600 font-semibold ml-2">Keluar</button>
+        </div>
+
+        <div class="space-y-3 border-b border-roseuxe-100 pb-5">
+          <h4 class="font-semibold text-sm text-roseuxe-900">Foto Utama & Surat</h4>
+          <div>
+            <label class="block text-xs text-roseuxe-800/80 mb-1">Ganti Foto Hero</label>
+            <input id="heroFileInput" type="file" accept="image/*" class="text-xs w-full" />
+          </div>
+          <div>
+            <label class="block text-xs text-roseuxe-800/80 mb-1">Ganti Foto di Dalam Surat</label>
+            <input id="letterFileInput" type="file" accept="image/*" class="text-xs w-full" />
+          </div>
+        </div>
+
+        <div class="space-y-3 border-b border-roseuxe-100 pb-5">
+          <h4 class="font-semibold text-sm text-roseuxe-900">Edit Musik Latar</h4>
+          <input id="musicTitleInput" type="text" placeholder="Judul lagu (contoh: Lagu Kita)" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
+          <input id="musicFileInput" type="file" accept="audio/*" class="text-xs w-full" />
+          <button id="saveMusicBtn" class="w-full bg-roseuxe-500 text-white py-2 rounded-xl text-xs font-semibold hover:bg-roseuxe-600 transition">
+            Simpan / Upload Musik
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="font-semibold text-sm text-roseuxe-900">+ Tambah Foto ke Galeri</h4>
+          <input id="newPhotoFile" type="file" accept="image/*" class="text-xs w-full" />
+          <input id="newPhotoCaption" type="text" placeholder="Caption manis..." class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
+          <input id="newPhotoDate" type="text" placeholder="Tanggal (contoh: Des 2026)" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
+          <button id="addGalleryBtn" class="w-full bg-roseuxe-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-roseuxe-600 transition">
+            Upload ke Galeri
+          </button>
+        </div>
+
+        <p id="editorStatus" class="text-xs text-center text-roseuxe-600 min-h-[16px]"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== KONFIGURASI SUPABASE ======
+    const SUPABASE_URL = 'https://yjydiogejhdylrwlmcqi.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqeWRpb2dlamhkeWxyd2xtY3FpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NTIzMjYsImV4cCI6MjExNDEyODMyNn0.eF-QWKdbvxnJjP3mK-WuhVJlgRejVrg9fysFZ7K-QlA';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentSession = null;
+    let galleryCache = [];
+    let musicUrl = '';
+    let isPlaying = false;
+    let chimeInterval = null;
+    let audioCtx = null;
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-3');
+      }, 2800);
+    }
+
+    function setStatus(msg) {
+      document.getElementById('editorStatus').textContent = msg;
+      if (msg) showToast(msg);
+    }
+
+    // ====== UPLOAD MEDIA ======
+    async function uploadMedia(bucket, file, folder) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${folder}/${Date.now()}-${safeName}`;
+      const { error } = await sb.storage.from(bucket).upload(path, file, {
+        cacheControl: '3600',
+        upsert: false
+      });
+      if (error) throw error;
+      const { data } = sb.storage.from(bucket).getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    // ====== LOAD DATA ======
+    async function loadSettings() {
+      const { data, error } = await sb
+        .from('niaa_settings')
+        .select('*')
+        .eq('id', 1)
+        .single();
+
+      if (error || !data) return;
+
+      if (data.hero_photo_url) document.getElementById('heroPhoto').src = data.hero_photo_url;
+      if (data.letter_photo_url) {
+        document.getElementById('letterPhoto').src = data.letter_photo_url;
+        document.getElementById('letterPhotoWrap').classList.remove('hidden');
+      }
+      if (data.music_url) {
+        musicUrl = data.music_url;
+        document.getElementById('bgMusic').src = musicUrl;
+      }
+      const title = data.music_title || 'Putar Musik';
+      document.getElementById('musicLabel').textContent = isPlaying ? title : 'Putar Musik';
+      document.getElementById('musicTitleInput').value = data.music_title || '';
+    }
+
+    async function loadGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const empty = document.getElementById('galleryEmpty');
+
+      const { data, error } = await sb
+        .from('niaa_gallery')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
+
+      if (error || !data || data.length === 0) {
+        galleryCache = [];
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      galleryCache = data;
+      empty.classList.add('hidden');
+
+      grid.innerHTML = data.map((item, idx) => {
+        const tilt = idx % 2 === 0 ? '-rotate-1' : 'rotate-1';
+        const delay = Math.min(idx * 70, 350);
+        const deleteBtn = currentSession
+          ? `<button onclick="event.stopPropagation(); deleteGalleryItem('${item.id}')" class="mt-2 text-xs font-medium text-roseuxe-600 hover:underline">Hapus foto</button>`
+          : '';
+        return `
+          <article onclick="openLightbox(${idx})" style="transition-delay:${delay}ms" class="polaroid-lux ${tilt} cursor-pointer reveal visible">
+            <div class="aspect-[4/5] w-full overflow-hidden rounded-xl bg-roseuxe-100 mb-3">
+              <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.caption)}" class="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105" loading="lazy" />
+            </div>
+            <p class="font-serif text-lg font-semibold text-roseuxe-900 leading-snug">${escapeHtml(item.caption || '')}</p>
+            <p class="text-xs text-roseuxe-500 mt-0.5">${escapeHtml(item.taken_date || '')}</p>
+            ${deleteBtn}
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.openLightbox = function(idx) {
+      const item = galleryCache[idx];
+      if (!item) return;
+      document.getElementById('lightboxImg').src = item.image_url;
+      document.getElementById('lightboxCaption').textContent = item.caption || '';
+      document.getElementById('lightboxDate').textContent = item.taken_date || '';
+      document.getElementById('lightbox').classList.remove('hidden');
+    };
+    document.getElementById('closeLightbox').addEventListener('click', () => {
+      document.getElementById('lightbox').classList.add('hidden');
+    });
+    document.getElementById('lightbox').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox') e.target.classList.add('hidden');
+    });
+
+    window.deleteGalleryItem = async function(id) {
+      if (!confirm('Hapus foto ini dari galeri?')) return;
+      const { error } = await sb.from('niaa_gallery').delete().eq('id', id);
+      if (error) return showToast('Gagal hapus: ' + error.message);
+      showToast('Foto dihapus');
+      await loadGallery();
+    };
+
+    // ====== MUSIK ======
+    function playChimeNote() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [523.25, 659.25, 783.99, 987.77, 880.0];
+      const freq = notes[Math.floor(Math.random() * notes.length)];
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.9);
+    }
+
+    document.getElementById('musicToggle').addEventListener('click', async () => {
+      const audioEl = document.getElementById('bgMusic');
+      const label = document.getElementById('musicLabel');
+      if (!isPlaying) {
+        isPlaying = true;
+        if (musicUrl) {
+          try {
+            await audioEl.play();
+            label.textContent = document.getElementById('musicTitleInput').value || 'Memutar...';
+          } catch (_) {
+            playChimeNote();
+            chimeInterval = setInterval(playChimeNote, 2200);
+            label.textContent = 'Chime Lembut';
+          }
+        } else {
+          playChimeNote();
+          chimeInterval = setInterval(playChimeNote, 2200);
+          label.textContent = 'Chime Lembut';
+        }
+      } else {
+        isPlaying = false;
+        audioEl.pause();
+        if (chimeInterval) { clearInterval(chimeInterval); chimeInterval = null; }
+        label.textContent = 'Putar Musik';
+      }
+    });
+
+    // ====== SURAT ======
+    document.getElementById('toggleLetterBtn').addEventListener('click', (e) => {
+      const box = document.getElementById('envelopeBox');
+      box.classList.toggle('envelope-open');
+      e.target.textContent = box.classList.contains('envelope-open') ? 'Tutup Surat' : 'Buka Surat 💌';
+    });
+
+    // ====== AUTH & ADMIN ======
+    const modal = document.getElementById('adminModal');
+    document.getElementById('openAdminBtn').addEventListener('click', () => modal.classList.remove('hidden'));
+    document.getElementById('closeAdminBtn').addEventListener('click', () => modal.classList.add('hidden'));
+
+    function syncAuthUI(session) {
+      currentSession = session;
+      document.getElementById('authSection').classList.toggle('hidden', !!session);
+      document.getElementById('editorSection').classList.toggle('hidden', !session);
+      if (session) document.getElementById('loggedEmail').textContent = session.user.email;
+      loadGallery();
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showToast('Login gagal: ' + error.message);
+      syncAuthUI(data.session);
+      showToast('Berhasil masuk Mode Edit');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      syncAuthUI(null);
+      showToast('Keluar dari Mode Edit');
+    });
+
+    document.getElementById('heroFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        setStatus('Mengunggah foto hero...');
+        const url = await uploadMedia('niaa-photos', file, 'hero');
+        const { error } = await sb.from('niaa_settings').update({ hero_photo_url: url, updated_at: new Date().toISOString() }).eq('id', 1);
+        if (error) throw error;
+        document.getElementById('heroPhoto').src = url;
+        setStatus('Foto hero tersinkron!');
+      } catch (err) { setStatus('Error: ' + err.message); }
+    });
+
+    document.getElementById('letterFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        setStatus('Mengunggah foto surat...');
+        const url = await uploadMedia('niaa-photos', file, 'letter');
+        const { error } = await sb.from('niaa_settings').update({ letter_photo_url: url, updated_at: new Date().toISOString() }).eq('id', 1);
+        if (error) throw error;
+        document.getElementById('letterPhoto').src = url;
+        document.getElementById('letterPhotoWrap').classList.remove('hidden');
+        setStatus('Foto surat tersinkron!');
+      } catch (err) { setStatus('Error: ' + err.message); }
+    });
+
+    document.getElementById('saveMusicBtn').addEventListener('click', async () => {
+      const file = document.getElementById('musicFileInput').files[0];
+      const title = document.getElementById('musicTitleInput').value.trim() || 'Lagu Spesial';
+      try {
+        setStatus('Menyimpan musik...');
+        const payload = { music_title: title, updated_at: new Date().toISOString() };
+        if (file) payload.music_url = await uploadMedia('niaa-audio', file, 'bgm');
+        const { error } = await sb.from('niaa_settings').update(payload).eq('id', 1);
+        if (error) throw error;
+        await loadSettings();
+        setStatus('Musik tersinkron!');
+      } catch (err) { setStatus('Error: ' + err.message); }
+    });
+
+    document.getElementById('addGalleryBtn').addEventListener('click', async () => {
+      const file = document.getElementById('newPhotoFile').files[0];
+      const caption = document.getElementById('newPhotoCaption').value.trim() || 'Momen manis bersama Niaa';
+      const takenDate = document.getElementById('newPhotoDate').value.trim() || '2026';
+      if (!file) return setStatus('Pilih file foto dulu ya.');
+      try {
+        setStatus('Mengunggah ke galeri...');
+        const url = await uploadMedia('niaa-photos', file, 'gallery');
+        const { error } = await sb.from('niaa_gallery').insert([{ image_url: url, caption, taken_date: takenDate, sort_order: 0 }]);
+        if (error) throw error;
+        document.getElementById('newPhotoFile').value = '';
+        document.getElementById('newPhotoCaption').value = '';
+        await loadGallery();
+        setStatus('Foto berhasil ditambahkan!');
+      } catch (err) { setStatus('Error: ' + err.message); }
+    });
+
+    // ====== SCROLL PROGRESS & REVEAL ======
+    const scrollBar = document.getElementById('scrollBar');
+    window.addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? window.scrollY / max : 0;
+      scrollBar.style.transform = `scaleX(${Math.min(Math.max(pct, 0), 1)})`;
+    }, { passive: true });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) en.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    // ====== CANVAS KELOPAK (RETINA + PAUSE ON HIDDEN) ======
+    const canvas = document.getElementById('petalCanvas');
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, rafId = null;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const petals = Array.from({ length: 20 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 3.5 + Math.random() * 4.5,
+      vy: 0.4 + Math.random() * 0.7,
+      vx: -0.35 + Math.random() * 0.7,
+      angle: Math.random() * Math.PI * 2,
+      opacity: 0.18 + Math.random() * 0.25
+    }));
+
+    function drawPetals() {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of petals) {
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.angle) * 0.25;
+        p.angle += 0.012;
+        if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = `rgba(222, 71, 138, ${p.opacity})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      rafId = requestAnimationFrame(drawPetals);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { cancelAnimationFrame(rafId); }
+      else { drawPetals(); }
+    });
+    drawPetals();
+
+    // ====== INIT ======
+    (async () => {
+      const { data } = await sb.auth.getSession();
+      syncAuthUI(data.session);
+      await loadSettings();
+    })();
+  </script>
+</body>
+</html>
