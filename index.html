@@ -430,13 +430,15 @@
     let chimeInterval = null;
     let audioCtx = null;
 
- function escapeHtml(str = '') {
-  return String(str)
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
-    .replace(/'/g, '''');
+function escapeHtml(str = '') {
+  const map = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  };
+  return String(str).replace(/[&<>"']/g, (ch) => map[ch]);
 }
 
     let toastTimer = null;
