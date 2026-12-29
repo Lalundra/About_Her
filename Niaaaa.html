@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>niaa — Untukmu, Selalu</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        midnight: '#14080e',
+                        burgundy: '#1f0c16',
+                        plum: {
+                            800: '#2d1220',
+                            700: '#3f192d',
+                        },
+                        rosegold: '#e8b4bc',
+                        champagne: '#f5d9cf',
+                        blush: '#ff9eb5',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        script: ['"Dancing Script"', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =========================================================
+           BASE & AMBIENT BACKGROUND
+        ========================================================= */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #14080e;
+            background-image:
+                radial-gradient(circle at 12% 15%, rgba(128, 38, 72, 0.38) 0%, transparent 42%),
+                radial-gradient(circle at 88% 25%, rgba(232, 180, 188, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 50% 78%, rgba(86, 22, 50, 0.42) 0%, transparent 55%),
+                linear-gradient(180deg, #14080e 0%, #1f0c16 50%, #14080e 100%);
+            background-attachment: fixed;
+            color: #f5d9cf;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Glowing Bokeh Orbs */
+        .bokeh-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(85px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.35;
+            animation: driftOrb 18s ease-in-out infinite alternate;
+        }
+        @keyframes driftOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -30px) scale(1.12); }
+        }
+
+        /* Canvas for Petals & Falling Stars */
+        #ambient-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Rose-Gold Shimmer Title */
+        .shimmer-text {
+            background: linear-gradient(110deg, #e8b4bc 0%, #fff3ee 30%, #ff9eb5 55%, #f5d9cf 78%, #e8b4bc 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 6s linear infinite;
+            filter: drop-shadow(0 0 28px rgba(232, 180, 188, 0.32));
+        }
+        @keyframes shimmer {
+            to { background-position: 220% center; }
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(31, 12, 22, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(232, 180, 188, 0.16);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.4s ease,
+                        box-shadow 0.4s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(232, 180, 188, 0.42);
+            box-shadow: 0 18px 46px rgba(255, 158, 181, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(34px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =========================================================
+           POLAROID GALLERY
+        ========================================================= */
+        .polaroid-card {
+            background: #fcf6f3;
+            color: #24101a;
+            padding: 12px 12px 20px 12px;
+            border-radius: 6px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.45s ease;
+            position: relative;
+        }
+        .polaroid-card:hover {
+            transform: rotate(0deg) translateY(-8px) scale(1.03) !important;
+            box-shadow: 0 24px 50px rgba(232, 180, 188, 0.28);
+            z-index: 20;
+        }
+        .edit-mode .polaroid-card {
+            outline: 2px dashed rgba(232, 180, 188, 0.75);
+            outline-offset: 6px;
+        }
+        .edit-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .edit-mode .polaroid-photo-wrap .edit-overlay {
+            opacity: 1;
+        }
+        .editable-field[contenteditable="true"] {
+            background: rgba(232, 180, 188, 0.18);
+            border-radius: 4px;
+            padding: 2px 6px;
+            outline: 1px dashed rgba(184, 92, 118, 0.6);
+            cursor: text;
+        }
+        .editable-field[contenteditable="true"]:focus {
+            background: rgba(255, 158, 181, 0.22);
+            outline: 1px solid #b85c76;
+        }
+
+        /* =========================================================
+           INTERACTIVE ENVELOPE & WAX SEAL
+        ========================================================= */
+        .envelope-stage {
+            perspective: 1200px;
+        }
+        .envelope-body {
+            position: relative;
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            height: 290px;
+            background: linear-gradient(145deg, #2d1220 0%, #1d0a14 100%);
+            border-radius: 14px;
+            border: 1px solid rgba(232, 180, 188, 0.28);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            cursor: pointer;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+        }
+        .envelope-body:hover {
+            transform: translateY(-4px);
+        }
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(180deg, #3c172b 0%, #2a0f1e 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 3;
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+        }
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, rgba(63, 25, 45, 0.65) 0%, rgba(31, 12, 22, 0.92) 100%);
+            clip-path: polygon(0 100%, 0 38%, 50% 72%, 100% 38%, 100% 100%);
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 14px;
+            z-index: 2;
+        }
+        .wax-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ff9eb5 0%, #a83c59 55%, #5e192c 100%);
+            border: 2px solid rgba(245, 217, 207, 0.45);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.3);
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+        .envelope-body.is-opening .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .envelope-body.is-opening .wax-seal {
+            transform: translate(-50%, -50%) scale(0.4);
+            opacity: 0;
+        }
+
+        /* Letter Paper Reveal */
+        .letter-card {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transform: translateY(24px) scale(0.97);
+            transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.7s ease,
+                        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .letter-card.open {
+            max-height: 1200px;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Soft Heart Pulse */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+        .pulse-heart {
+            animation: softPulse 2.4s ease-in-out infinite;
+        }
+
+        /* Virtual Hug Burst Particle */
+        @keyframes burstUp {
+            0% {
+                transform: translate(0, 0) scale(0.5) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+        .hug-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            animation: burstUp 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Toast Notification */
+        #toast {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-blush/30 selection:text-champagne">
+
+    <!-- Ambient Glowing Bokeh Orbs -->
+    <div class="bokeh-orb w-80 h-80 bg-blush/30 -top-20 -left-20"></div>
+    <div class="bokeh-orb w-96 h-96 bg-rosegold/20 top-1/3 -right-24" style="animation-delay: -6s;"></div>
+    <div class="bokeh-orb w-72 h-72 bg-rose-900/50 bottom-10 left-1/4" style="animation-delay: -11s;"></div>
+
+    <!-- Ambient Canvas (Soft Falling Petals & Stars) -->
+    <canvas id="ambient-canvas"></canvas>
+
+    <!-- Hidden File Input for Polaroid Upload -->
+    <input type="file" id="photo-file-input" accept="image/*" class="hidden" />
+
+    <!-- Floating Minimalist Navbar -->
+    <header class="fixed top-4 left-0 right-0 z-40 px-4 flex justify-center">
+        <nav class="glass-card rounded-full px-5 sm:px-8 py-3 flex items-center justify-between gap-4 sm:gap-10 w-full max-w-3xl hover:!transform-none">
+            <a href="#beranda" class="font-script text-3xl text-rosegold leading-none tracking-wide">
+                niaa
+            </a>
+            <div class="hidden md:flex items-center gap-7 text-[11px] uppercase tracking-[0.22em] text-champagne/80 font-medium">
+                <a href="#tentang" class="hover:text-blush transition-colors">Tentang</a>
+                <a href="#timeline" class="hover:text-blush transition-colors">Cerita</a>
+                <a href="#galeri" class="hover:text-blush transition-colors">Galeri</a>
+                <a href="#surat" class="hover:text-blush transition-colors">Surat</a>
+            </div>
+            <button id="nav-music-btn" class="flex items-center gap-2 text-xs text-champagne bg-rosegold/15 hover:bg-rosegold/25 border border-rosegold/30 rounded-full px-3.5 py-1.5 transition active:scale-95">
+                <span class="music-dot w-2 h-2 rounded-full bg-rosegold/60"></span>
+                <span class="music-text">Melodi</span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="relative z-10">
+
+        <!-- =========================================================
+             1. HERO SECTION
+        ========================================================= -->
+        <section id="beranda" class="min-h-screen flex flex-col items-center justify-center text-center px-6 pt-24 pb-16">
+            <div class="max-w-3xl mx-auto flex flex-col items-center">
+                <p class="reveal text-[11px] sm:text-xs uppercase tracking-[0.38em] text-rosegold/85 mb-5 font-medium">
+                    Sebuah Ruang Kecil Penuh Cinta
+                </p>
+
+                <h1 class="reveal font-script text-8xl sm:text-9xl md:text-[10.5rem] leading-none shimmer-text mb-6 select-none">
+                    niaa
+                </h1>
+
+                <p class="reveal font-serif italic text-xl sm:text-2xl md:text-3xl text-champagne/90 leading-relaxed max-w-xl mb-10">
+                    “Di antara jutaan cerita yang lewat begitu saja, mengenalmu dan mencintaimu adalah bab paling indah yang pernah kutulis.”
+                </p>
+
+                <a href="#tentang" class="reveal group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-[#a84966] to-[#6b243b] border border-rosegold/40 text-champagne text-sm font-medium tracking-wider shadow-[0_0_32px_rgba(255,158,181,0.28)] hover:shadow-[0_0_46px_rgba(255,158,181,0.45)] hover:scale-105 transition-all duration-300">
+                    <span>Mulai Perjalanan</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 group-hover:translate-y-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                    </svg>
+                </a>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             2. TENTANG NIAA
+        ========================================================= -->
+        <section id="tentang" class="py-24 px-6 max-w-6xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-[11px] uppercase tracking-[0.32em] text-rosegold/80">Alasan Sederhana</span>
+                <h2 class="font-serif text-4xl sm:text-5xl text-champagne mt-2">
+                    Tentang <span class="font-script text-5xl sm:text-6xl text-rosegold">niaa</span>
+                </h2>
+                <div class="w-16 h-[1px] bg-gradient-to-r from-transparent via-rosegold to-transparent mx-auto mt-5"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <article class="glass-card rounded-3xl p-7 reveal">
+                    <div class="w-12 h-12 rounded-2xl bg-rosegold/12 border border-rosegold/25 flex items-center justify-center text-blush mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                            <line x1="9" y1="9" x2="9.01" y2="9"/>
+                            <line x1="15" y1="9" x2="15.01" y2="9"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-2xl text-champagne mb-2.5">Senyum Terhangat</h3>
+                    <p class="text-sm text-champagne/70 leading-relaxed font-light">
+                        Caramu tersenyum selalu punya cara lembut untuk menghapus lelah di hari yang paling berat sekalipun.
+                    </p>
+                </article>
+
+                <!-- Card 2 -->
+                <article class="glass-card rounded-3xl p-7 reveal" style="transition-delay: 100ms;">
+                    <div class="w-12 h-12 rounded-2xl bg-rosegold/12 border border-rosegold/25 flex items-center justify-center text-blush mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-2xl text-champagne mb-2.5">Hati yang Tulus</h3>
+                    <p class="text-sm text-champagne/70 leading-relaxed font-light">
+                        Perhatian kecilmu dan caramu peduli pada hal-hal sederhana membuatku merasa sangat dicintai.
+                    </p>
+                </article>
+
+                <!-- Card 3 -->
+                <article class="glass-card rounded-3xl p-7 reveal" style="transition-delay: 200ms;">
+                    <div class="w-12 h-12 rounded-2xl bg-rosegold/12 border border-rosegold/25 flex items-center justify-center text-blush mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-2xl text-champagne mb-2.5">Sederhana & Indah</h3>
+                    <p class="text-sm text-champagne/70 leading-relaxed font-light">
+                        Kamu tidak pernah perlu berpura-pura menjadi orang lain. Menjadi dirimu sendiri saja sudah luar biasa.
+                    </p>
+                </article>
+
+                <!-- Card 4 -->
+                <article class="glass-card rounded-3xl p-7 reveal" style="transition-delay: 300ms;">
+                    <div class="w-12 h-12 rounded-2xl bg-rosegold/12 border border-rosegold/25 flex items-center justify-center text-blush mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18V5l12-2v13"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <circle cx="18" cy="16" r="3"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-2xl text-champagne mb-2.5">Suara Favoritku</h3>
+                    <p class="text-sm text-champagne/70 leading-relaxed font-light">
+                        Mendengarkan ceritamu dan tawamu dari hal paling random hingga serius selalu jadi melodi terbaik.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             3. TIMELINE CERITA
+        ========================================================= -->
+        <section id="timeline" class="py-24 px-6 max-w-4xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-[11px] uppercase tracking-[0.32em] text-rosegold/80">Jejak Langkah</span>
+                <h2 class="font-serif text-4xl sm:text-5xl text-champagne mt-2">Timeline Cerita Kita</h2>
+                <div class="w-16 h-[1px] bg-gradient-to-r from-transparent via-rosegold to-transparent mx-auto mt-5"></div>
+            </div>
+
+            <div class="relative">
+                <!-- Center/Left Glowing Line -->
+                <div class="absolute left-5 md:left-1/2 top-0 bottom-0 w-[1px] bg-gradient-to-b from-transparent via-rosegold/55 to-transparent md:-translate-x-1/2"></div>
+
+                <div class="space-y-12">
+                    <!-- Item 1 -->
+                    <div class="relative flex flex-col md:flex-row items-start md:items-center md:justify-between reveal">
+                        <div class="absolute left-5 md:left-1/2 w-3.5 h-3.5 rounded-full bg-rosegold shadow-[0_0_16px_#ff9eb5] -translate-x-1/2 mt-6 md:mt-0 z-10"></div>
+                        <div class="ml-12 md:ml-0 md:w-[45%] glass-card rounded-2xl p-6 md:text-right">
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-blush">Bab 01</span>
+                            <h3 class="font-serif text-2xl text-champagne mt-1 mb-2">Awal Kenal</h3>
+                            <p class="text-sm text-champagne/70 font-light leading-relaxed">
+                                Pertemuan yang awalnya terasa kebetulan sederhana, ternyata jadi titik awal dari semua hal manis ini.
+                            </p>
+                        </div>
+                        <div class="hidden md:block md:w-[45%]"></div>
+                    </div>
+
+                    <!-- Item 2 -->
+                    <div class="relative flex flex-col md:flex-row items-start md:items-center md:justify-between reveal">
+                        <div class="absolute left-5 md:left-1/2 w-3.5 h-3.5 rounded-full bg-rosegold shadow-[0_0_16px_#ff9eb5] -translate-x-1/2 mt-6 md:mt-0 z-10"></div>
+                        <div class="hidden md:block md:w-[45%]"></div>
+                        <div class="ml-12 md:ml-0 md:w-[45%] glass-card rounded-2xl p-6">
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-blush">Bab 02</span>
+                            <h3 class="font-serif text-2xl text-champagne mt-1 mb-2">Obrolan Pertama</h3>
+                            <p class="text-sm text-champagne/70 font-light leading-relaxed">
+                                Pesan singkat yang mengalir begitu saja sampai lupa waktu. Entah kenapa, ngobrol denganmu terasa seperti pulang.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Item 3 -->
+                    <div class="relative flex flex-col md:flex-row items-start md:items-center md:justify-between reveal">
+                        <div class="absolute left-5 md:left-1/2 w-3.5 h-3.5 rounded-full bg-rosegold shadow-[0_0_16px_#ff9eb5] -translate-x-1/2 mt-6 md:mt-0 z-10"></div>
+                        <div class="ml-12 md:ml-0 md:w-[45%] glass-card rounded-2xl p-6 md:text-right">
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-blush">Bab 03</span>
+                            <h3 class="font-serif text-2xl text-champagne mt-1 mb-2">Jalan Pertama</h3>
+                            <p class="text-sm text-champagne/70 font-light leading-relaxed">
+                                Sedikit canggung di awal, lalu berubah jadi tawa yang tidak berhenti sampai malam. Momen yang selalu ingin kuulang.
+                            </p>
+                        </div>
+                        <div class="hidden md:block md:w-[45%]"></div>
+                    </div>
+
+                    <!-- Item 4 -->
+                    <div class="relative flex flex-col md:flex-row items-start md:items-center md:justify-between reveal">
+                        <div class="absolute left-5 md:left-1/2 w-4 h-4 rounded-full bg-blush shadow-[0_0_22px_#ff9eb5] -translate-x-1/2 mt-6 md:mt-0 z-10 pulse-heart"></div>
+                        <div class="hidden md:block md:w-[45%]"></div>
+                        <div class="ml-12 md:ml-0 md:w-[45%] glass-card rounded-2xl p-6 border-rosegold/40">
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-blush">Selamanya</span>
+                            <h3 class="font-serif text-2xl text-champagne mt-1 mb-2">Sampai Sekarang & Nanti</h3>
+                            <p class="text-sm text-champagne/75 font-light leading-relaxed">
+                                Terima kasih sudah tetap di sini, berjalan berdampingan denganku. Semoga cerita kita selalu hangat sampai tua nanti.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             4. GALERI KENANGAN (6 POLAROID + LOCALSTORAGE UPLOAD)
+        ========================================================= -->
+        <section id="galeri" class="py-24 px-6 max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+                <div>
+                    <span class="text-[11px] uppercase tracking-[0.32em] text-rosegold/80">Potongan Waktu</span>
+                    <h2 class="font-serif text-4xl sm:text-5xl text-champagne mt-2">Galeri Kenangan</h2>
+                    <p id="gallery-helper" class="text-sm text-champagne/65 mt-2 max-w-lg">
+                        Klik foto untuk melihat lebih dekat. Aktifkan <strong>Mode Edit</strong> untuk mengganti foto, caption, dan tanggal (tersimpan otomatis di browser).
+                    </p>
+                </div>
+
+                <!-- Header Edit & Reset Controls -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="header-edit-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium tracking-wide bg-rosegold/15 hover:bg-rosegold/25 border border-rosegold/35 text-champagne transition active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                        <span id="header-edit-label">Mode Edit</span>
+                    </button>
+
+                    <button id="reset-gallery-btn" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium tracking-wide bg-rose-950/60 hover:bg-rose-900/70 border border-blush/30 text-blush transition active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>Reset Galeri</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Polaroid Grid (Rendered Dynamically) -->
+            <div id="polaroid-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 px-1">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             5. SURAT CINTA INTERAKTIF
+        ========================================================= -->
+        <section id="surat" class="py-24 px-6 max-w-2xl mx-auto text-center">
+            <div class="reveal mb-12">
+                <span class="text-[11px] uppercase tracking-[0.32em] text-rosegold/80">Dari Hatiku</span>
+                <h2 class="font-serif text-4xl sm:text-5xl text-champagne mt-2">Surat Cinta Untukmu</h2>
+                <p class="text-sm text-champagne/65 mt-2">Ketuk segel hati pada amplop untuk membukanya.</p>
+            </div>
+
+            <div class="envelope-stage reveal">
+                <!-- Envelope -->
+                <div id="envelope" class="envelope-body" role="button" tabindex="0" aria-label="Buka amplop surat cinta">
+                    <div class="envelope-flap"></div>
+                    <div class="envelope-pocket"></div>
+                    <div class="wax-seal pulse-heart">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-champagne" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <span class="absolute bottom-5 left-0 right-0 text-center font-script text-2xl text-rosegold/90 z-10 pointer-events-none">
+                        Untuk Niaa tersayang...
+                    </span>
+                </div>
+
+                <!-- Letter Content -->
+                <div id="letter-card" class="letter-card text-left mt-6">
+                    <div class="glass-card rounded-3xl p-8 sm:p-12 border-rosegold/35 hover:!transform-none">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="font-script text-4xl text-rosegold">Hai, Niaa...</h3>
+                            <span class="text-blush text-2xl">♡</span>
+                        </div>
+
+                        <div class="space-y-4 font-serif text-lg sm:text-xl text-champagne/90 leading-relaxed">
+                            <p>
+                                Aku mungkin tidak selalu pandai mengucapkan kata-kata manis setiap hari. Tapi lewat halaman kecil ini, aku ingin memastikan kamu selalu tahu betapa berartinya kamu di hidupku.
+                            </p>
+                            <p>
+                                Terima kasih sudah menjadi tempat paling nyaman untuk bercerita, sudah sabar menemani di saat suka maupun duka, dan sudah selalu hadir dengan senyummu yang menenangkan.
+                            </p>
+                            <p>
+                                Semoga hari-harimu selalu dipenuhi kebahagiaan, kesehatan, dan hal-hal baik yang pantas kamu dapatkan. Jangan pernah lupa, ada seseorang di sini yang selalu mencintaimu dengan sepenuh hati.
+                            </p>
+                        </div>
+
+                        <p class="font-script text-3xl text-rosegold text-right mt-8">
+                            Dengan seluruh cintaku,<br>Selalu untukmu
+                        </p>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap items-center justify-center gap-4 mt-10 pt-6 border-t border-rosegold/15">
+                            <button id="hug-btn" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#a84966] to-[#6b243b] border border-rosegold/40 text-champagne text-sm font-medium shadow-[0_0_25px_rgba(255,158,181,0.3)] hover:scale-105 active:scale-95 transition">
+                                <span>Kirim Pelukan Virtual</span>
+                                <span>🤍</span>
+                            </button>
+                            <button id="close-letter-btn" class="px-6 py-3 rounded-full bg-midnight/60 hover:bg-plum-800 border border-rosegold/20 text-champagne/75 text-sm transition active:scale-95">
+                                Tutup Surat
+                            </button>
+                        </div>
+
+                        <p id="hug-message" class="text-center font-serif italic text-blush mt-4 h-6 opacity-0 transition-opacity duration-500">
+                            Pelukan hangat terkirim langsung untuk Niaa!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         6. FOOTER
+    ========================================================= -->
+    <footer class="relative z-10 py-12 px-6 text-center border-t border-rosegold/12 mt-10">
+        <p class="font-serif italic text-champagne/80 text-lg">
+            Dibuat dengan sepenuh hati untuk <span class="font-script not-italic text-3xl text-rosegold ml-1">niaa</span>
+        </p>
+        <p class="text-[10px] uppercase tracking-[0.3em] text-rosegold/45 mt-3">
+            Selamanya &amp; Setiap Hari
+        </p>
+    </footer>
+
+    <!-- =========================================================
+         FLOATING CONTROLS (BOTTOM RIGHT)
+    ========================================================= -->
+    <div class="fixed bottom-5 right-5 z-40 flex flex-col gap-3 items-end">
+        <!-- Floating Edit Mode Button -->
+        <button id="fab-edit-btn" title="Mode Edit Galeri" aria-label="Mode Edit Galeri"
+            class="w-12 h-12 rounded-full glass-card flex items-center justify-center text-champagne border-rosegold/40 hover:!scale-110 active:scale-95 transition">
+            <svg id="fab-edit-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+        </button>
+
+        <!-- Floating Ambient Music Toggle -->
+        <button id="fab-music-btn" title="Putar / Hentikan Melodi" aria-label="Putar Melodi Ambient"
+            class="w-12 h-12 rounded-full glass-card flex items-center justify-center text-blush border-rosegold/40 hover:!scale-110 active:scale-95 transition">
+            <svg id="fab-music-off" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+            </svg>
+            <svg id="fab-music-on" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- =========================================================
+         LIGHTBOX MODAL
+    ========================================================= -->
+    <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-6 bg-midnight/90 backdrop-blur-md opacity-0 transition-opacity duration-300">
+        <div id="lightbox-box" class="relative max-w-md w-full bg-[#fcf6f3] rounded-xl p-4 pb-6 shadow-2xl transform scale-95 transition-transform duration-300">
+            <button id="lightbox-close" aria-label="Tutup Lightbox" class="absolute -top-4 -right-4 w-9 h-9 rounded-full bg-burgundy text-champagne border border-rosegold/40 flex items-center justify-center shadow-lg hover:bg-plum-700 transition">
+                ✕
+            </button>
+            <div id="lightbox-media" class="aspect-[4/5] w-full rounded-lg overflow-hidden mb-4 flex items-center justify-center"></div>
+            <h3 id="lightbox-caption" class="font-script text-3xl text-[#24101a] text-center"></h3>
+            <p id="lightbox-date" class="text-xs uppercase tracking-widest text-[#6b4254] text-center mt-1"></p>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         RESET CONFIRMATION MODAL (No browser confirm())
+    ========================================================= -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-6 bg-midnight/85 backdrop-blur-sm">
+        <div class="glass-card rounded-3xl p-7 max-w-sm w-full text-center border-rosegold/35 hover:!transform-none">
+            <h3 class="font-serif text-2xl text-champagne mb-2">Reset Galeri?</h3>
+            <p class="text-sm text-champagne/75 mb-6">
+                Semua foto yang kamu upload dan perubahan caption akan dikembalikan ke tampilan awal.
+            </p>
+            <div class="flex items-center justify-center gap-3">
+                <button id="cancel-reset-btn" class="px-5 py-2.5 rounded-full bg-midnight/70 border border-rosegold/25 text-champagne/80 text-xs font-medium hover:bg-plum-800 transition">
+                    Batal
+                </button>
+                <button id="confirm-reset-btn" class="px-5 py-2.5 rounded-full bg-rose-700 hover:bg-rose-600 text-white text-xs font-medium transition">
+                    Ya, Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full glass-card border-rosegold/40 text-xs text-champagne pointer-events-none opacity-0 -translate-y-2 hover:!transform-none">
+        Tersimpan
+    </div>
+
+    <script>
+        /* =========================================================
+           1. UTILITIES (TOAST)
+        ========================================================= */
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 2400);
+        }
+
+        /* =========================================================
+           2. AMBIENT CANVAS (PETALS & SOFT FALLING STARS)
+        ========================================================= */
+        const canvas = document.getElementById('ambient-canvas');
+        const ctx = canvas.getContext('2d');
+        let cw = 0, ch = 0;
+        const particles = [];
+
+        function resizeCanvas() {
+            cw = canvas.width = window.innerWidth;
+            ch = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class AmbientParticle {
+            constructor(type) {
+                this.type = type;
+                this.reset(true);
+            }
+            reset(initial = false) {
+                this.x = Math.random() * cw;
+                this.y = initial ? Math.random() * ch : -20;
+                this.size = this.type === 'petal' ? Math.random() * 5 + 3.5 : Math.random() * 2.2 + 0.8;
+                this.speedY = this.type === 'petal' ? Math.random() * 0.45 + 0.25 : Math.random() * 0.2 + 0.1;
+                this.speedX = (Math.random() - 0.5) * 0.35;
+                this.alpha = this.type === 'petal' ? Math.random() * 0.38 + 0.16 : Math.random() * 0.55 + 0.2;
+                this.angle = Math.random() * Math.PI * 2;
+                this.spin = (Math.random() - 0.5) * 0.018;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.angle) * 0.18;
+                this.angle += this.spin;
+                if (this.y > ch + 20 || this.x < -20 || this.x > cw + 20) {
+                    this.reset(false);
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                if (this.type === 'petal') {
+                    ctx.rotate(this.angle);
+                    ctx.fillStyle = `rgba(232, 180, 188, ${this.alpha})`;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, this.size, this.size * 0.55, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const pulse = 0.65 + Math.sin(this.angle * 3) * 0.35;
+                    ctx.fillStyle = `rgba(245, 217, 207, ${this.alpha * pulse})`;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 22; i++) particles.push(new AmbientParticle('petal'));
+        for (let i = 0; i < 28; i++) particles.push(new AmbientParticle('star'));
+
+        function animateAmbient() {
+            ctx.clearRect(0, 0, cw, ch);
+            for (const p of particles) {
+                p.update();
+                p.draw();
+            }
+            requestAnimationFrame(animateAmbient);
+        }
+
+        window.addEventListener('load', animateAmbient);
+
+        /* =========================================================
+           3. SCROLL REVEAL
+        ========================================================= */
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        /* =========================================================
+           4. AMBIENT MUSIC BOX (WEB AUDIO API)
+        ========================================================= */
+        let audioCtx = null;
+        let musicTimer = null;
+        let isMusicPlaying = false;
+        const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99];
+        let nIdx = 0;
+
+        function playChime() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(notes[nIdx % notes.length], audioCtx.currentTime);
+            nIdx++;
+
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.055, audioCtx.currentTime + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.8);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 2.9);
+        }
+
+        function toggleMusic() {
+            const dot = document.querySelector('.music-dot');
+            const offIcon = document.getElementById('fab-music-off');
+            const onIcon = document.getElementById('fab-music-on');
+
+            if (!isMusicPlaying) {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                playChime();
+                musicTimer = setInterval(playChime, 1650);
+                isMusicPlaying = true;
+                dot.classList.remove('bg-rosegold/60');
+                dot.classList.add('bg-blush', 'animate-pulse');
+                offIcon.classList.add('hidden');
+                onIcon.classList.remove('hidden');
+                showToast('Melodi romantis diputar');
+            } else {
+                clearInterval(musicTimer);
+                isMusicPlaying = false;
+                dot.classList.add('bg-rosegold/60');
+                dot.classList.remove('bg-blush', 'animate-pulse');
+                offIcon.classList.remove('hidden');
+                onIcon.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('nav-music-btn').addEventListener('click', toggleMusic);
+        document.getElementById('fab-music-btn').addEventListener('click', toggleMusic);
+
+        /* =========================================================
+           5. POLAROID GALLERY + LOCALSTORAGE UPLOAD & COMPRESSION
+        ========================================================= */
+        const STORAGE_KEY = 'niaa_gallery_v1';
+        let isEditMode = false;
+        let activeUploadIndex = null;
+
+        const defaultGallery = [
+            {
+                caption: 'Senja & Kamu',
+                date: '14 Feb 2025',
+                rotation: '-2deg',
+                gradient: 'linear-gradient(135deg, #3f192d 0%, #9c4a62 55%, #f5d9cf 100%)',
+                imgData: null
+            },
+            {
+                caption: 'Tawa Sore Itu',
+                date: '02 Mar 2025',
+                rotation: '1.8deg',
+                gradient: 'linear-gradient(135deg, #1f0c16 0%, #7d2e4c 52%, #e8b4bc 100%)',
+                imgData: null
+            },
+            {
+                caption: 'Jalan Berdua',
+                date: '19 Apr 2025',
+                rotation: '-1.2deg',
+                gradient: 'linear-gradient(135deg, #14080e 0%, #522039 50%, #ff9eb5 100%)',
+                imgData: null
+            },
+            {
+                caption: 'Kopi & Cerita',
+                date: '08 Jun 2025',
+                rotation: '2deg',
+                gradient: 'linear-gradient(135deg, #2d1220 0%, #8c4558 55%, #f5d9cf 100%)',
+                imgData: null
+            },
+            {
+                caption: 'Malam yang Tenang',
+                date: '21 Agu 2025',
+                rotation: '-1.8deg',
+                gradient: 'linear-gradient(135deg, #14080e 0%, #3f192d 55%, #e8b4bc 100%)',
+                imgData: null
+            },
+            {
+                caption: 'Favoritku Selamanya',
+                date: 'Hari Ini',
+                rotation: '1.4deg',
+                gradient: 'linear-gradient(135deg, #3b1427 0%, #a84966 55%, #ff9eb5 100%)',
+                imgData: null
+            }
+        ];
+
+        function loadGallery() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length === 6) return parsed;
+                }
+            } catch (e) {
+                console.warn('Gagal membaca localStorage:', e);
+            }
+            return JSON.parse(JSON.stringify(defaultGallery));
+        }
+
+        function saveGallery() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(galleryData));
+            } catch (e) {
+                showToast('Penyimpanan penuh! Coba reset atau gunakan foto lebih kecil.');
+            }
+        }
+
+        let galleryData = loadGallery();
+
+        function placeholderSVG() {
+            return `
+                <svg class="w-16 h-16 text-champagne/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                </svg>
+            `;
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('polaroid-grid');
+            grid.innerHTML = '';
+
+            galleryData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'polaroid-card reveal active';
+                card.style.transform = `rotate(${item.rotation})`;
+
+                const photoContent = item.imgData
+                    ? `<img src="${item.imgData}" alt="${item.caption}" class="w-full h-full object-cover object-top" />`
+                    : `${placeholderSVG()}<span class="absolute bottom-2.5 right-3 text-[10px] tracking-[0.2em] uppercase text-champagne/65 font-sans">0${index + 1}</span>`;
+
+                card.innerHTML = `
+                    <div class="polaroid-photo-wrap aspect-[4/5] rounded-sm overflow-hidden relative flex items-center justify-center cursor-pointer"
+                         style="background: ${item.gradient};" data-index="${index}">
+                        ${photoContent}
+                        <div class="edit-overlay absolute inset-0 bg-midnight/60 backdrop-blur-[2px] flex flex-col items-center justify-center text-champagne gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-blush" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span class="text-xs font-medium tracking-wider uppercase">Ganti Foto</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center px-1">
+                        <p class="editable-field font-script text-2xl text-[#24101a] leading-snug"
+                           contenteditable="${isEditMode ? 'true' : 'false'}"
+                           data-field="caption" data-index="${index}">${item.caption}</p>
+                        <p class="editable-field text-[11px] uppercase tracking-[0.18em] text-[#7a4f61] mt-1 font-sans"
+                           contenteditable="${isEditMode ? 'true' : 'false'}"
+                           data-field="date" data-index="${index}">${item.date}</p>
+                    </div>
+                `;
+
+                // Photo click handler (Upload in Edit Mode, Lightbox in View Mode)
+                card.querySelector('.polaroid-photo-wrap').addEventListener('click', () => {
+                    if (isEditMode) {
+                        activeUploadIndex = index;
+                        document.getElementById('photo-file-input').click();
+                    } else {
+                        openLightbox(item);
+                    }
+                });
+
+                // Inline text editing handler
+                card.querySelectorAll('.editable-field').forEach(field => {
+                    field.addEventListener('blur', (e) => {
+                        const key = e.target.dataset.field;
+                        galleryData[index][key] = e.target.textContent.trim() || defaultGallery[index][key];
+                        saveGallery();
+                        showToast('Perubahan disimpan');
+                    });
+                    field.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            e.target.blur();
+                        }
+                    });
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Compress uploaded image using HTML5 Canvas (max width 800px, JPEG 0.78)
+        function compressImage(file, maxWidth = 800, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const w = Math.round(img.width * scale);
+                        const h = Math.round(img.height * scale);
+                        const c = document.createElement('canvas');
+                        c.width = w;
+                        c.height = h;
+                        const cCtx = c.getContext('2d');
+                        cCtx.drawImage(img, 0, 0, w, h);
+                        resolve(c.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('photo-file-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file || activeUploadIndex === null) return;
+            try {
+                const compressed = await compressImage(file, 800, 0.78);
+                galleryData[activeUploadIndex].imgData = compressed;
+                saveGallery();
+                renderGallery();
+                showToast('Foto berhasil diupload & disimpan!');
+            } catch (err) {
+                showToast('Gagal memproses foto. Coba file JPG/PNG lain.');
+            }
+            e.target.value = '';
+        });
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const grid = document.getElementById('polaroid-grid');
+            const headerLabel = document.getElementById('header-edit-label');
+            const headerBtn = document.getElementById('header-edit-btn');
+            const resetBtn = document.getElementById('reset-gallery-btn');
+            const fabBtn = document.getElementById('fab-edit-btn');
+
+            if (isEditMode) {
+                grid.classList.add('edit-mode');
+                headerLabel.textContent = 'Selesai Edit';
+                headerBtn.classList.add('bg-blush/25', 'border-blush/60');
+                fabBtn.classList.add('bg-blush/30', 'border-blush');
+                resetBtn.classList.remove('hidden');
+                showToast('Mode Edit aktif: klik foto atau teks untuk mengubah');
+            } else {
+                grid.classList.remove('edit-mode');
+                headerLabel.textContent = 'Mode Edit';
+                headerBtn.classList.remove('bg-blush/25', 'border-blush/60');
+                fabBtn.classList.remove('bg-blush/30', 'border-blush');
+                resetBtn.classList.add('hidden');
+                showToast('Mode Edit dimatikan');
+            }
+            renderGallery();
+        }
+
+        document.getElementById('header-edit-btn').addEventListener('click', toggleEditMode);
+        document.getElementById('fab-edit-btn').addEventListener('click', toggleEditMode);
+
+        // Reset Gallery Modal
+        const resetModal = document.getElementById('reset-modal');
+        document.getElementById('reset-gallery-btn').addEventListener('click', () => {
+            resetModal.classList.remove('hidden');
+            resetModal.classList.add('flex');
+        });
+        document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+        });
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            galleryData = JSON.parse(JSON.stringify(defaultGallery));
+            renderGallery();
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+            showToast('Galeri dikembalikan ke tampilan awal');
+        });
+
+        renderGallery();
+
+        /* =========================================================
+           6. LIGHTBOX MODAL
+        ========================================================= */
+        const lightbox = document.getElementById('lightbox');
+        const lightboxBox = document.getElementById('lightbox-box');
+
+        function openLightbox(item) {
+            const media = document.getElementById('lightbox-media');
+            if (item.imgData) {
+                media.style.background = 'transparent';
+                media.innerHTML = `<img src="${item.imgData}" alt="${item.caption}" class="w-full h-full object-cover object-top" />`;
+            } else {
+                media.style.background = item.gradient;
+                media.innerHTML = placeholderSVG();
+            }
+            document.getElementById('lightbox-caption').textContent = item.caption;
+            document.getElementById('lightbox-date').textContent = item.date;
+
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+            setTimeout(() => {
+                lightbox.classList.remove('opacity-0');
+                lightboxBox.classList.remove('scale-95');
+                lightboxBox.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeLightbox() {
+            lightbox.classList.add('opacity-0');
+            lightboxBox.classList.remove('scale-100');
+            lightboxBox.classList.add('scale-95');
+            setTimeout(() => {
+                lightbox.classList.add('hidden');
+                lightbox.classList.remove('flex');
+            }, 300);
+        }
+
+        document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        /* =========================================================
+           7. INTERACTIVE ENVELOPE & VIRTUAL HUG
+        ========================================================= */
+        const envelope = document.getElementById('envelope');
+        const letterCard = document.getElementById('letter-card');
+        const closeLetterBtn = document.getElementById('close-letter-btn');
+        const hugBtn = document.getElementById('hug-btn');
+        const hugMessage = document.getElementById('hug-message');
+
+        function openEnvelope() {
+            if (envelope.classList.contains('is-opening')) return;
+            envelope.classList.add('is-opening');
+            setTimeout(() => {
+                letterCard.classList.add('open');
+                letterCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 520);
+        }
+
+        envelope.addEventListener('click', openEnvelope);
+        envelope.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') openEnvelope();
+        });
+
+        closeLetterBtn.addEventListener('click', () => {
+            letterCard.classList.remove('open');
+            hugMessage.classList.add('opacity-0');
+            setTimeout(() => {
+                envelope.classList.remove('is-opening');
+            }, 550);
+        });
+
+        hugBtn.addEventListener('click', (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+            const symbols = ['♡', '♥', '🤍', '🌸', '✨'];
+
+            for (let i = 0; i < 24; i++) {
+                const el = document.createElement('span');
+                el.className = 'hug-particle text-blush text-xl select-none';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = `${originX}px`;
+                el.style.top = `${originY}px`;
+                el.style.setProperty('--tx', `${(Math.random() - 0.5) * 320}px`);
+                el.style.setProperty('--ty', `${-(Math.random() * 260 + 90)}px`);
+                el.style.setProperty('--rot', `${(Math.random() - 0.5) * 120}deg`);
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 2200);
+            }
+
+            hugMessage.classList.remove('opacity-0');
+        });
+    </script>
+</body>
+</html>
