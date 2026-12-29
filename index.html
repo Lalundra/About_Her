@@ -430,14 +430,14 @@
     let chimeInterval = null;
     let audioCtx = null;
 
-    function escapeHtml(str = '') {
-      return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
-    }
+ function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, ''');
+}
 
     let toastTimer = null;
     function showToast(msg) {
